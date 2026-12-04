@@ -1,3 +1,4 @@
+import { cfg } from "@/lib/config";
 import { NextRequest, NextResponse } from "next/server";
 import { processarWebhookPagamentoPix } from "@/lib/agents/orchestrator";
 import { newId } from "@/lib/format";
@@ -8,7 +9,7 @@ import { newId } from "@/lib/format";
  * garante idempotência por event_id e aciona a trava de banco de dados.
  */
 export async function POST(req: NextRequest) {
-  const expectedToken = process.env.ASAAS_WEBHOOK_TOKEN;
+  const expectedToken = cfg("ASAAS_WEBHOOK_TOKEN");
   if (expectedToken) {
     const incomingToken = req.headers.get("asaas-access-token");
     if (incomingToken !== expectedToken) {

@@ -7,14 +7,17 @@ import { TabCaixaCirurgica } from "./TabCaixaCirurgica";
 import { TabProjetosFechados } from "./TabProjetosFechados";
 import { TabCofreFinanceiro } from "./TabCofreFinanceiro";
 import { TabCanaisAutonomia } from "./TabCanaisAutonomia";
+import { MasterSetupWizard } from "./MasterSetupWizard";
+import { ClientViewDrawer } from "./ClientViewDrawer";
 
 type EstadoWorkspace = ReturnType<typeof obterEstadoCompletoWorkspace>;
-type AbaPrincipal = "hub" | "caixa" | "projetos" | "cofre" | "canais";
+type AbaPrincipal = "hub" | "caixa" | "projetos" | "cofre" | "canais" | "setup";
 
 export function SocioConsole(props: {
   estadoInicial: EstadoWorkspace;
   abaInicial?: AbaPrincipal;
 }) {
+  const [drawerAberto, setDrawerAberto] = useState(false);
   const [estado, setEstado] = useState<EstadoWorkspace>(props.estadoInicial);
   const [aba, setAba] = useState<AbaPrincipal>(props.abaInicial ?? "hub");
   const [ocupado, setOcupado] = useState(false);
@@ -177,6 +180,12 @@ export function SocioConsole(props: {
     }
   }
 
+  async function recarregarEstado() {
+    const r = await fetch("/api/state");
+    const j = (await r.json()) as { estado?: EstadoWorkspace } & Partial<EstadoWorkspace>;
+    setEstado((j.estado ?? (j as EstadoWorkspace)) as EstadoWorkspace);
+  }
+
   async function acionarPanico() {
     setOcupado(true);
     try {
@@ -266,6 +275,23 @@ export function SocioConsole(props: {
           >
             Canais & Habilidades
           </button>
+
+          <button
+            id="nav-setup"
+            type="button"
+            onClick={() => setAba("setup")}
+            className={`nav-tab ${aba === "setup" ? "active" : ""}`}
+          >
+            Setup Completo
+          </button>
+          <button
+            id="nav-cliente"
+            type="button"
+            onClick={() => setDrawerAberto(true)}
+            className="nav-tab"
+          >
+            Visão do Cliente
+          </button>
         </nav>
       </header>
 
@@ -322,7 +348,33 @@ export function SocioConsole(props: {
             onPanico={acionarPanico}
           />
         )}
+        {aba === "setup" && (
+          <MasterSetupWizard
+            ocupado={ocupado}
+            onAtualizado={recarregarEstado}
+            onAtivado={() => {
+              recarregarEstado();
+              mostrarAviso("Setup concluído. Sócio Comercial ativado!");
+              setAba("hub");
+            }}
+            habilidadesAutonomia={
+              <TabCanaisAutonomia
+                estado={estado}
+                ocupado={ocupado}
+                onAtualizarAutonomia={atualizarAutonomia}
+                onAtualizarHabilidades={atualizarHabilidades}
+                onPanico={acionarPanico}
+              />
+            }
+          />
+        )}
       </main>
+      {drawerAberto && (
+        <ClientViewDrawer
+          deals={estado.deals.map((d) => ({ id: d.id, titulo: d.titulo, estado: d.estado }))}
+          onFechar={() => setDrawerAberto(false)}
+        />
+      )}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { cfg } from "@/lib/config";
 import { gerarPixCopiaECola, newId } from "@/lib/format";
 import type { Deal, Lead, Pagamento, Workspace } from "@/lib/types";
 
@@ -27,9 +28,9 @@ export async function emitirCobrancaPix(params: {
   vencimento.setHours(vencimento.getHours() + 48);
   const vencimentoIso = vencimento.toISOString();
 
-  const asaasKey = process.env.ASAAS_API_KEY;
+  const asaasKey = cfg("ASAAS_API_KEY");
   const asaasBaseUrl =
-    process.env.ASAAS_API_URL || "https://sandbox.asaas.com/api/v3";
+    cfg("ASAAS_API_URL") || "https://sandbox.asaas.com/api/v3";
 
   if (asaasKey) {
     try {

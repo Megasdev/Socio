@@ -1,3 +1,4 @@
+import { cfg } from "@/lib/config";
 import { NextRequest, NextResponse } from "next/server";
 import { detectarPedidoOptOut, hashIdentificadorContato } from "@/lib/agents/sentinel";
 import { DEFAULT_WORKSPACE_ID, getDb } from "@/lib/db";
@@ -12,7 +13,7 @@ export async function GET(req: NextRequest) {
   const token = searchParams.get("hub.verify_token");
   const challenge = searchParams.get("hub.challenge");
 
-  const expected = process.env.WHATSAPP_VERIFY_TOKEN || "socio_verify_token";
+  const expected = cfg("WHATSAPP_VERIFY_TOKEN") || "socio_verify_token";
   if (mode === "subscribe" && token === expected && challenge) {
     return new NextResponse(challenge, { status: 200 });
   }

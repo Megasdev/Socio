@@ -1,3 +1,4 @@
+import { cfg } from "@/lib/config";
 import type { TipoCanal } from "@/lib/types";
 
 export interface ResultadoDisparoCanal {
@@ -20,8 +21,8 @@ export async function dispararMensagemCanalOficial(params: {
   const { canal, destinatario, assunto, conteudo } = params;
 
   if (canal === "whatsapp") {
-    const token = process.env.WHATSAPP_ACCESS_TOKEN;
-    const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID;
+    const token = cfg("WHATSAPP_ACCESS_TOKEN");
+    const phoneId = cfg("WHATSAPP_PHONE_NUMBER_ID");
     if (token && phoneId && destinatario) {
       try {
         const resp = await fetch(
@@ -61,8 +62,8 @@ export async function dispararMensagemCanalOficial(params: {
   }
 
   if (canal === "email") {
-    const resendKey = process.env.RESEND_API_KEY;
-    const remetente = process.env.EMAIL_FROM || "socio@seu-estudio.com.br";
+    const resendKey = cfg("RESEND_API_KEY");
+    const remetente = cfg("EMAIL_FROM") || "socio@seu-estudio.com.br";
     if (resendKey && destinatario) {
       try {
         const resp = await fetch("https://api.resend.com/emails", {
@@ -99,8 +100,8 @@ export async function dispararMensagemCanalOficial(params: {
   }
 
   if (canal === "instagram") {
-    const igToken = process.env.INSTAGRAM_ACCESS_TOKEN;
-    const igAccountId = process.env.INSTAGRAM_BUSINESS_ID;
+    const igToken = cfg("INSTAGRAM_ACCESS_TOKEN");
+    const igAccountId = cfg("INSTAGRAM_BUSINESS_ID");
     if (igToken && igAccountId && destinatario) {
       return {
         enviadoPorApiOficial: true,

@@ -1,3 +1,4 @@
+import { cfg } from "@/lib/config";
 import { z } from "zod";
 
 export interface LLMCallOptions<T> {
@@ -24,9 +25,9 @@ export interface LLMCallResult<T> {
 export async function executarAgenteLLM<T>(
   opts: LLMCallOptions<T>
 ): Promise<LLMCallResult<T>> {
-  const openaiKey = process.env.OPENAI_API_KEY;
-  const openrouterKey = process.env.OPENROUTER_API_KEY;
-  const geminiKey = process.env.GEMINI_API_KEY;
+  const openaiKey = cfg("OPENAI_API_KEY");
+  const openrouterKey = cfg("OPENROUTER_API_KEY");
+  const geminiKey = cfg("GEMINI_API_KEY");
 
   try {
     if (openaiKey || openrouterKey) {
@@ -35,7 +36,7 @@ export async function executarAgenteLLM<T>(
         : "https://api.openai.com/v1/chat/completions";
       const apiKey = openrouterKey || openaiKey!;
       const model =
-        process.env.SOCIO_LLM_MODEL ||
+        cfg("SOCIO_LLM_MODEL") ||
         (openrouterKey ? "openai/gpt-4o-mini" : "gpt-4o-mini");
 
       const resp = await fetch(endpoint, {
@@ -74,7 +75,7 @@ export async function executarAgenteLLM<T>(
         }
       }
     } else if (geminiKey) {
-      const model = process.env.SOCIO_GEMINI_MODEL || "gemini-2.5-flash";
+      const model = cfg("SOCIO_GEMINI_MODEL") || "gemini-2.5-flash";
       const resp = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`,
         {

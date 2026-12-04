@@ -195,3 +195,25 @@ test("5. Simulação Ponta a Ponta: Ciclo Autônomo -> Check-in 1-Clique -> Esco
     "Deve emitir Certificado de Quitação e Cessão de Direitos Autorais"
   );
 });
+
+test("6. Cofre de configuração: valor do Setup tem prioridade sobre o ambiente e /api/setup diagnostica", async () => {
+  resetDatabaseForSeed();
+  const { cfg, salvarCfg } = await import("@/lib/config");
+  process.env.ASAAS_API_URL = "https://env.exemplo";
+  assert.equal(cfg("ASAAS_API_URL"), "https://env.exemplo");
+  salvarCfg("ASAAS_API_URL", "https://db.exemplo");
+  assert.equal(cfg("ASAAS_API_URL"), "https://db.exemplo");
+  salvarCfg("ASAAS_API_URL", "");
+  assert.equal(cfg("ASAAS_API_URL"), "https://env.exemplo");
+
+  const { POST } = await import("@/app/api/setup/route");
+  const resp = await POST(
+    new Request("http://x/api/setup", {
+      method: "POST",
+      body: JSON.stringify({ acao: "testar_conexoes" }),
+    }) as never
+  );
+  const json = (await resp.json()) as { checks: { id: string; ok: boolean }[] };
+  assert.ok(json.checks.length >= 5);
+  assert.ok(json.checks.every((c) => c.ok), JSON.stringify(json.checks));
+});
